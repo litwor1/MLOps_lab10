@@ -1,50 +1,14 @@
 # __main__.py
 
 import pulumi
-import pulumi_aws as aws
+
+from components import RegionalBucket
 
 regions = ["us-east-1", "us-west-2"]
-buckets = []
-region_to_arn = {}
+lifecycle_days = [60, 90]
+buckets = [
+    RegionalBucket(f"lab-{r}", region=r, lifecycle_days=d)
+    for r, d in zip(regions, lifecycle_days)
+]
 
-for region in regions:
-    provider = aws.Provider(f"provider-{region}", region=region)
-
-    bucket = aws.s3.Bucket(
-        f"bucket-{region}",
-        tags={"Region": region},
-        opts=pulumi.ResourceOptions(provider=provider),
-    )
-
-    aws.s3.BucketVersioning(
-        f"versioning-{region}",
-        bucket=bucket.id,
-        versioning_configuration=aws.s3.BucketVersioningVersioningConfigurationArgs(
-            status="Enabled"
-        ),
-        opts=pulumi.ResourceOptions(provider=provider),
-    )
-
-    aws.s3.BucketLifecycleConfiguration(
-        f"lifecycle-{region}",
-        bucket=bucket.id,
-        rules=[
-            aws.s3.BucketLifecycleConfigurationRuleArgs(
-                id="glacier-transition",
-                status="Enabled",
-                transitions=[
-                    aws.s3.BucketLifecycleConfigurationRuleTransitionArgs(
-                        days=90,
-                        storage_class="GLACIER",
-                    )
-                ],
-            )
-        ],
-        opts=pulumi.ResourceOptions(provider=provider),
-    )
-
-    buckets.append(bucket)
-    region_to_arn[region] = bucket.arn
-
-pulumi.export("bucket_names", [b.id for b in buckets])
-pulumi.export("bucket_arns_by_region", region_to_arn)
+pulumi.export("bucket_arns", {r: b.bucket.arn for r, b in zip(regions, buckets)})
