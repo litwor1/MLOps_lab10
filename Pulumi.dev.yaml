@@ -1,0 +1,6 @@
+encryptionsalt: v1:EIcOPYc/SPA=:v1:oQKbAEBzVYR0rkoA:Vtf/AhGqExJWdWIV+4KajxPSh+F2sA==
+config:
+  iac:github_token:
+    secure: v1:R3UwnTWLldQTYOJd:ozDkJFj6y8MXYBjdN0zRnicujnkXRtRAh4whh5dkfuGmZZXGf2U/5aYfTbGpPqvWWawbMq9mk/Q=
+  iac:repo_visibility: public
+  aws:region: us-east-1
